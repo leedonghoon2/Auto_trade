@@ -3,6 +3,8 @@
   'use strict';
   var DATA = window.MAI_DATA || { place: {}, reviews: [], topics: {}, gallery: [] };
   var P = DATA.place;
+  // testimonial cards show 4★+ reviews; every collected review stays in data/mai-spa-data.json
+  var REVIEWS = DATA.reviews.filter(function (r) { return r.rating >= 4; });
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
@@ -37,11 +39,11 @@
       'details.l4': 'Jacuzzi & rain shower in each room', 'details.l5': 'Couple rooms — a favourite treat for parents, too', 'details.l6': 'Koi pond and a softly lit garden at night',
       'spaces.eyebrow': 'The Spaces', 'spaces.title': 'Take a look around', 'spaces.all': 'All', 'spaces.garden': 'Garden', 'spaces.lounge': 'Lounge & Café', 'spaces.rooms': 'Treatment rooms', 'spaces.bath': 'Jacuzzi & Bath', 'spaces.ritual': 'Rituals',
       'spaces.more': 'More photos', 'spaces.credit': 'Photos: uploaded to Google Maps by guests and the business (collected 2026‑12‑02)',
-      'voices.eyebrow': 'Guest Voices', 'voices.title': 'Why it’s five stars', 'voices.based': 'Based on 126 Google reviews · rated 5.0',
+      'voices.eyebrow': 'Guest Voices', 'voices.title': 'Why it’s five stars', 'voices.based': '126 Google reviews · average rating 5.0',
       'voices.topics': 'What guests mention most', 'voices.note': 'Reviews are shown in their original language. Source: Google Maps, Mai Spa Bohol (collected 2026‑12‑02).',
       'voices.more': 'See all reviews on Google →', 'voices.all': 'All', 'voices.readmore': 'Read more', 'voices.less': 'Show less', 'voices.owner': 'RESPONSE FROM MAI SPA',
       'visit.eyebrow': 'Visit Us', 'visit.title': 'Find us', 'visit.addr': 'ADDRESS', 'visit.inside': 'Inside Alona Town Center · Plus code HQ39+46',
-      'visit.hours': 'HOURS', 'visit.hoursv': 'Daily 10:00 AM – 10:00 PM<br><small>Hours may differ on holidays</small>', 'visit.phone': 'PHONE', 'visit.pay': 'PAYMENT', 'visit.payv': 'Cash (per reviews) · ask about other methods',
+      'visit.hours': 'HOURS', 'visit.hoursv': 'Daily 10:00 AM – 10:00 PM<br><small>Hours may differ on holidays</small>', 'visit.phone': 'PHONE', 'visit.email': 'EMAIL', 'visit.pay': 'PAYMENT', 'visit.payv': 'Cash (per reviews) · ask about other methods',
       'footer.note': 'This promotional page is built from the business information, reviews and photos publicly listed on Google Maps. Please confirm prices and bookings directly with the spa.'
     },
     zh: {
@@ -72,16 +74,16 @@
       'details.l4': '每间房配有按摩浴缸与花洒', 'details.l5': '情侣房 · 也很适合带父母同来', 'details.l6': '锦鲤池与夜晚灯光花园',
       'spaces.eyebrow': 'The Spaces', 'spaces.title': '空间一览', 'spaces.all': '全部', 'spaces.garden': '花园 · 外观', 'spaces.lounge': '休息室 · 咖啡馆', 'spaces.rooms': '理疗室', 'spaces.bath': '按摩浴缸 · 浴室', 'spaces.ritual': '仪式',
       'spaces.more': '更多照片', 'spaces.credit': '照片：顾客与商家上传至 Google 地图（2026‑12‑02 收集）',
-      'voices.eyebrow': 'Guest Voices', 'voices.title': '五星好评的理由', 'voices.based': '基于 126 条 Google 评价 · 评分 5.0',
+      'voices.eyebrow': 'Guest Voices', 'voices.title': '五星好评的理由', 'voices.based': '126 条 Google 评价 · 平均评分 5.0',
       'voices.topics': '评价中常提到的关键词', 'voices.note': '评价均为原文。来源：Google 地图 Mai Spa Bohol（2026‑12‑02 收集）。',
       'voices.more': '在 Google 查看全部评价 →', 'voices.all': '全部', 'voices.readmore': '展开', 'voices.less': '收起', 'voices.owner': '商家回复',
       'visit.eyebrow': 'Visit Us', 'visit.title': '交通指南', 'visit.addr': '地址', 'visit.inside': '位于 Alona Town Center 内 · Plus code HQ39+46',
-      'visit.hours': '营业时间', 'visit.hoursv': '每天 10:00 – 22:00<br><small>节假日时间可能有所调整</small>', 'visit.phone': '电话', 'visit.pay': '付款', 'visit.payv': '现金（据评价）· 其他方式请咨询',
+      'visit.hours': '营业时间', 'visit.hoursv': '每天 10:00 – 22:00<br><small>节假日时间可能有所调整</small>', 'visit.phone': '电话', 'visit.email': '邮箱', 'visit.pay': '付款', 'visit.payv': '现金（据评价）· 其他方式请咨询',
       'footer.note': '本页面根据 Google 地图上公开的商家信息、评价与照片制作，仅供宣传。价格与预约请直接向商家确认。'
     },
     ko: { 'voices.all': '전체', 'voices.readmore': '더 보기', 'voices.less': '접기', 'voices.owner': 'MAI SPA 답글' }
   };
-  var LANG_LABEL = { ko: '한국어', en: 'English', zh: '中文', ja: '日本語', ru: 'Русский' };
+  var LANG_LABEL = { ko: '한국어', en: 'English', zh: '中文', ja: '日本語', ru: 'Русский', fil: 'Filipino' };
   var TOPIC_KEY = { ko: 'ko', en: 'en', zh: 'zh-CN' };
   var lang = 'ko';
 
@@ -182,15 +184,15 @@
   function renderReviewFilters() {
     var box = $('#reviewFilters'); if (!box) return;
     var langs = [];
-    DATA.reviews.forEach(function (r) { if (langs.indexOf(r.lang) < 0) langs.push(r.lang); });
+    REVIEWS.forEach(function (r) { if (langs.indexOf(r.lang) < 0) langs.push(r.lang); });
     box.innerHTML = ['all'].concat(langs).map(function (l) {
-      var n = l === 'all' ? DATA.reviews.length : DATA.reviews.filter(function (r) { return r.lang === l; }).length;
+      var n = l === 'all' ? REVIEWS.length : REVIEWS.filter(function (r) { return r.lang === l; }).length;
       return '<button data-rf="' + l + '" class="' + (l === revFilter ? 'is-active' : '') + '">' + (l === 'all' ? t('voices.all') : (LANG_LABEL[l] || l)) + ' <small>' + n + '</small></button>';
     }).join('');
   }
   function renderReviews() {
     var box = $('#reviews'); if (!box) return;
-    var sorted = DATA.reviews.slice().sort(function (a, b) {
+    var sorted = REVIEWS.slice().sort(function (a, b) {
       var pa = a.lang === lang ? 0 : 1, pb = b.lang === lang ? 0 : 1;
       if (pa !== pb) return pa - pb;
       return b.text.length - a.text.length;
@@ -237,7 +239,7 @@
   // quote marquee
   (function () {
     var q = $('#quotes'); if (!q) return;
-    var picks = DATA.reviews.map(function (r) {
+    var picks = REVIEWS.map(function (r) {
       var s = r.text.split('\n')[0].replace(/\s+/g, ' ').replace(/^[⭐\s]+/, '');
       var m = s.match(/^.{12,}?[.!?。！](\s|$)/); if (m) s = m[0].trim();
       return s.length > 90 ? s.slice(0, 88) + '…' : s;
