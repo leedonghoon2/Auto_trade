@@ -97,6 +97,7 @@
   function setLang(l) {
     lang = I18N[l] ? l : 'ko';
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+    document.title = { ko: 'MAI SPA PREMIUM · Bohol — Panglao의 정원 속 프리미엄 스파', en: 'MAI SPA PREMIUM · Bohol — A Garden Sanctuary Spa in Panglao', zh: 'MAI SPA PREMIUM · 薄荷岛 — 邦劳岛花园中的高端水疗' }[lang];
     $$('[data-i18n]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-i18n')); });
     $$('.lang button').forEach(function (b) { b.classList.toggle('is-active', b.dataset.lang === lang); });
     $$('.split').forEach(splitText);
