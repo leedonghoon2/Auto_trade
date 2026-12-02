@@ -97,7 +97,7 @@
   function setLang(l) {
     lang = I18N[l] ? l : 'ko';
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
-    document.title = { ko: 'MAI SPA PREMIUM · Bohol — Panglao의 정원 속 프리미엄 스파', en: 'MAI SPA PREMIUM · Bohol — A Garden Sanctuary Spa in Panglao', zh: 'MAI SPA PREMIUM · 薄荷岛 — 邦劳岛花园中的高端水疗' }[lang];
+    document.title = { ko: 'MAI SPA PREMIUM · 보홀 팡라오의 정원 속 프리미엄 스파', en: 'MAI SPA PREMIUM · Bohol — A Garden Sanctuary Spa in Panglao', zh: 'MAI SPA PREMIUM · 薄荷岛 — 邦劳岛花园中的高端水疗' }[lang];
     $$('[data-i18n]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-i18n')); });
     $$('.lang button').forEach(function (b) { b.classList.toggle('is-active', b.dataset.lang === lang); });
     $$('.split').forEach(splitText);
@@ -172,7 +172,9 @@
   /* ---------------- topics ---------------- */
   function renderTopics() {
     var box = $('#topics'); if (!box) return;
-    var list = (DATA.topics[TOPIC_KEY[lang]] || DATA.topics.en || []).slice(0, 10);
+    var list = (DATA.topics[TOPIC_KEY[lang]] || DATA.topics.en || []);
+    if (lang === 'ko') list = list.filter(function (x) { return x.label !== '다음'; }).map(function (x) { return { label: x.label === '편안' ? '편안함' : x.label, count: x.count }; });
+    list = list.slice(0, 10);
     var max = Math.max.apply(null, list.map(function (x) { return x.count; }).concat([1]));
     box.innerHTML = list.map(function (x) {
       return '<div class="tbar"><span>' + esc(x.label) + '</span><div class="tbar__track"><div class="tbar__fill" style="--v:' + (x.count / max).toFixed(3) + '"></div></div><b>' + x.count + '</b></div>';
