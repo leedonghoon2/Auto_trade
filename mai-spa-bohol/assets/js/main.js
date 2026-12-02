@@ -358,7 +358,15 @@
   /* ---------------- nav menu ---------------- */
   $('.nav__burger').addEventListener('click', function () { nav.classList.toggle('is-open'); });
   navLinks.forEach(function (a) { a.addEventListener('click', function () { nav.classList.remove('is-open'); }); });
-  $$('.lang button').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.lang); }); });
+  // Built site (window.MAI_SITE): KO/EN are separate pages, so those buttons navigate; other languages switch in place.
+  var SITE = window.MAI_SITE || null;
+  $$('.lang button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var url = SITE && SITE.urls && SITE.urls[b.dataset.lang];
+      if (url && b.dataset.lang !== SITE.lang) { location.href = url; return; }
+      setLang(b.dataset.lang);
+    });
+  });
 
   /* ---------------- cursor + magnetic ---------------- */
   if (matchMedia('(hover:hover)').matches && !reduce) {
@@ -378,7 +386,7 @@
   /* ---------------- boot ---------------- */
   var saved = null; try { saved = localStorage.getItem('mai-lang'); } catch (e) {}
   var nav0 = (navigator.language || 'ko').slice(0, 2);
-  setLang(saved || (nav0 === 'zh' ? 'zh' : nav0 === 'en' ? 'en' : 'ko'));
+  setLang(SITE ? SITE.lang : (saved || (nav0 === 'zh' ? 'zh' : nav0 === 'en' ? 'en' : 'ko')));
   layoutJourney();
   function start() {
     document.body.classList.remove('is-loading');
